@@ -1,0 +1,40 @@
+# =============================================================================
+#  .clang-format для проекта на C++23 (SDL3 + GameNetworkingSockets)
+#
+#  За основу взят Google, ниже — только отличия от него. Полный итоговый стиль:
+#      clang-format --dump-config
+#  Проверен на clang-format 23; используются ключи, понятные и версиям 18+.
+# =============================================================================
+---
+Language: Cpp
+BasedOnStyle: Google
+
+# --- Размеры -------------------------------------------------------------------
+IndentWidth: 4
+AccessModifierOffset: -2        # public:/private: на 2 пробела правее class
+ColumnLimit: 100
+
+# --- Язык и предсказуемость ----------------------------------------------------
+Standard: Latest                # разбирать как самый свежий стандарт (C++23)
+DerivePointerAlignment: false   # не угадывать по файлу: везде `T* p`
+PointerAlignment: Left
+InsertBraces: true              # {} у if/for/while ставятся всегда
+InsertNewlineAtEOF: true
+
+# --- Порядок #include ----------------------------------------------------------
+# Заголовок самого файла -> C -> стандартная библиотека C++ -> SDL3 и GNS -> свои "..."
+# Новые сторонние библиотеки добавляйте в regex с SDL3/steam.
+# (В Google-стиле <SDL3/SDL.h> и <steam/...h> попадали в одну группу с <stdio.h>.)
+IncludeBlocks: Regroup
+IncludeCategories:
+  - Regex: '^<ext/.*\.h>'             # расширения libstdc++ — к стандартной библиотеке
+    Priority: 2
+  - Regex: '^<(SDL3[a-z_]*|steam)/'   # SDL3 (+ SDL3_image/ttf/...), GameNetworkingSockets
+    Priority: 3
+  - Regex: '^<.*\.h>'                 # C-заголовки: <stdio.h>
+    Priority: 1
+  - Regex: '^<.*'                     # стандартная библиотека C++: <vector>, <expected>
+    Priority: 2
+  - Regex: '.*'                       # свои: "net/client.hpp"
+    Priority: 4
+...

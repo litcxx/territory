@@ -1,0 +1,24 @@
+syntax = "proto3";
+
+package game;
+
+message ServerMessage {
+  uint32 id = 1;
+  oneof payload {
+    Pong pong = 2;
+  }
+}
+
+message ClientMessage {
+  uint32 id = 1;
+  oneof payload {
+    Ping ping = 2;
+  }
+}
+
+message Pong {
+  uint32 client_time_ms = 1;
+}
+message Ping {
+  uint32 client_time_ms = 1;
+}
