@@ -1,10 +1,10 @@
 #include "session.hpp"
 
 #include <cassert>
-#include <iostream>
 #include <print>
-#include <string>
+#include <thread>
 
+#include <SDL3/SDL.h>
 #include <steam/isteamnetworkingutils.h>
 #include <steam/steamnetworkingsockets.h>
 
@@ -28,28 +28,13 @@ client::~client() {
         conn_ = k_HSteamNetConnection_Invalid;
     }
 
-    if (input_thread_.joinable()) {
-        input_thread_.join();
-    }
-
     std::this_thread::sleep_for(std::chrono::milliseconds(500));
     GameNetworkingSockets_Kill();
 }
 
 void client::run() {
-    start_processing_input();
     connect_to_server();
     main_loop();
-}
-
-void client::start_processing_input() {
-    input_thread_ = std::thread([this]() {
-        std::string msg;
-        while (!common::quit.test(std::memory_order_relaxed) && std::getline(std::cin, msg)) {
-            std::lock_guard lock(msgs_mutex_);
-            msgs_.push(std::move(msg));
-        }
-    });
 }
 
 void client::connect_to_server() {
@@ -70,37 +55,29 @@ void client::connect_to_server() {
 
 void client::main_loop() {
     while (!common::quit.test(std::memory_order_relaxed)) {
-        // receive all incomming messages
+        // receive all incoming messages from server
         while (!common::quit.test(std::memory_order_relaxed)) {
-            ISteamNetworkingMessage* msg{};
-            int n = net_->ReceiveMessagesOnConnection(conn_, &msg, 1);
+            ISteamNetworkingMessage* gns_msg{};
+            int n = net_->ReceiveMessagesOnConnection(conn_, &gns_msg, 1);
             if (n == 0) {
                 break;
             }
             if (n < 0) {
                 throw std::runtime_error("error: ReceiveMessagesOnConnection()");
             }
-            std::string str(static_cast<char*>(msg->m_pData),
-                            static_cast<std::size_t>(msg->m_cbSize));
-            std::println("{}", str);
-            msg->Release();
+
+            ::game::ServerMessage protobuf_msg;
+            if (!protobuf_msg.ParseFromArray(gns_msg->m_pData, gns_msg->m_cbSize)) {
+                std::println(stderr, "Failed parsed message");
+            } else {
+                std::lock_guard lock(msgs_mutex_);
+                msgs_.push(std::move(protobuf_msg));
+            }
+
+            gns_msg->Release();
         }
 
         net_->RunCallbacks();
-
-        // send all user inputs untill now
-        std::queue<std::string> tmp_msgs;
-        {
-            std::lock_guard lock(msgs_mutex_);
-            tmp_msgs = std::move(msgs_);
-        }
-        while (!common::quit.test(std::memory_order_relaxed) && !tmp_msgs.empty()) {
-            std::string msg = std::move(tmp_msgs.front());
-            tmp_msgs.pop();
-            net_->SendMessageToConnection(conn_, msg.c_str(),
-                                          static_cast<std::uint32_t>(msg.size()),
-                                          k_nSteamNetworkingSend_Reliable, nullptr);
-        }
 
         std::this_thread::sleep_for(std::chrono::milliseconds(5));
     }

@@ -3,7 +3,6 @@
 #include <atomic>
 #include <cassert>
 #include <chrono>
-#include <cstdint>
 #include <print>
 #include <thread>
 
@@ -73,24 +72,29 @@ void server::start_listening() {
 
 void server::main_loop() {
     while (!common::quit.test(std::memory_order_relaxed)) {
-        // echo
+        // receive all incoming messages from clients
         while (!common::quit.test(std::memory_order_relaxed)) {
-            ISteamNetworkingMessage* msg{};
-            const int n = net_->ReceiveMessagesOnPollGroup(poll_, &msg, 1);
+            ISteamNetworkingMessage* gns_msg{};
+            const int n = net_->ReceiveMessagesOnPollGroup(poll_, &gns_msg, 1);
             if (n == 0) {
                 break;
             }
             if (n < 0) {
                 throw std::runtime_error("error: ReceiveMessagesOnConnection()");
             }
-            assert(clients_.contains(msg->m_conn));
+            assert(clients_.contains(gns_msg->m_conn));
 
             std::println("received");
 
-            net_->SendMessageToConnection(msg->m_conn, msg->m_pData,
-                                          static_cast<std::uint32_t>(msg->m_cbSize),
-                                          k_nSteamNetworkingSend_Reliable, nullptr);
-            msg->Release();
+            ::game::ClientMessage protobuf_msg;
+            if (!protobuf_msg.ParseFromArray(gns_msg->m_pData, gns_msg->m_cbSize)) {
+                std::println(stderr, "Failed parsed message");
+            } else {
+                std::lock_guard lock(msgs_mutex_);
+                msgs_.push(std::move(protobuf_msg));
+            }
+
+            gns_msg->Release();
         }
 
         net_->RunCallbacks();

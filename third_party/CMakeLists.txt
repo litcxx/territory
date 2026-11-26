@@ -1,6 +1,5 @@
-find_package(Boost CONFIG REQUIRED)
-find_package(SDL3 CONFIG REQUIRED)
-find_package(SDL3_image CONFIG REQUIRED)
+# find_package(SDL3 CONFIG REQUIRED)
+# find_package(SDL3_image CONFIG REQUIRED)
 find_package(GTest CONFIG REQUIRED)
 find_package(glm CONFIG REQUIRED)
 find_package(GameNetworkingSockets CONFIG REQUIRED)

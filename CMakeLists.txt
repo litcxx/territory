@@ -39,4 +39,4 @@ target_compile_options(project_warnings INTERFACE
 add_subdirectory(server)
 add_subdirectory(client)
 add_subdirectory(third_party)
-add_subdirectory(protocol)
+add_subdirectory(proto)

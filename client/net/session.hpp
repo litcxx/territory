@@ -2,10 +2,11 @@
 
 #include <mutex>
 #include <queue>
-#include <thread>
 
 #include <steam/isteamnetworkingsockets.h>
 #include <steam/steamnetworkingtypes.h>
+
+#include "game.pb.h"
 
 namespace lit::net {
 class client {
@@ -18,7 +19,6 @@ class client {
     void run();
 
   private:
-    void start_processing_input();
     void connect_to_server();
     void main_loop();
 
@@ -28,11 +28,12 @@ class client {
     }
     void on_steam_net_connection_status_changed(SteamNetConnectionStatusChangedCallback_t* info);
 
+    // GNS
     ISteamNetworkingSockets* net_{nullptr};
     HSteamNetConnection conn_{k_HSteamNetConnection_Invalid};
 
-    std::thread input_thread_;
-    std::queue<std::string> msgs_;
+    // Protobuf
+    std::queue<::game::ServerMessage> msgs_;
     std::mutex msgs_mutex_;
 };
 }  // namespace lit::net
