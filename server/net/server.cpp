@@ -2,27 +2,25 @@
 
 #include <atomic>
 #include <cassert>
-#include <chrono>
 #include <print>
-#include <thread>
 
 #include <steam/steamnetworkingsockets.h>
 
 #include "signal/handler.hpp"
 
 namespace lit::net {
-server::server() {
+server::server(common::client_queue& incomming_queue, common::server_queue& outgoing_queue,
+               common::net_config config)
+    : incomming_queue_{incomming_queue}, outgoing_queue_{outgoing_queue}, config_{config} {
     assert(ptr_ == nullptr);
     ptr_ = this;
-
-    // initialize GNS
-    SteamDatagramErrMsg errMsg;
-    if (!GameNetworkingSockets_Init(nullptr, errMsg)) {
-        throw std::runtime_error(std::format("GameNetworkingSockets_Init failed.  %s", errMsg));
-    }
 }
 
-server::~server() {
+server::~server() { shutdown(); }
+
+void server::shutdown() noexcept {
+    common::quit.test_and_set(std::memory_order_relaxed);
+
     if (net_) {
         // close each client
         for (auto client : clients_) {
@@ -39,13 +37,7 @@ server::~server() {
         poll_ = k_HSteamNetPollGroup_Invalid;
     }
 
-    std::this_thread::sleep_for(std::chrono::milliseconds(500));
-    GameNetworkingSockets_Kill();
-}
-
-void server::run() {
-    start_listening();
-    main_loop();
+    ptr_ = nullptr;
 }
 
 void server::start_listening() {
@@ -53,13 +45,14 @@ void server::start_listening() {
 
     SteamNetworkingIPAddr addr;
     addr.Clear();
-    addr.m_port = 12345;
+    addr.m_port = config_.port;
 
-    SteamNetworkingConfigValue_t opt;
-    opt.SetPtr(k_ESteamNetworkingConfig_Callback_ConnectionStatusChanged,
-               reinterpret_cast<void*>(on_status_changed));
+    SteamNetworkingConfigValue_t opt[2];
+    opt[0].SetPtr(k_ESteamNetworkingConfig_Callback_ConnectionStatusChanged,
+                  reinterpret_cast<void*>(on_steam_net_connection_status_changed));
+    opt[1].SetInt32(k_ESteamNetworkingConfig_IP_AllowWithoutAuth, 1);
 
-    listen_ = net_->CreateListenSocketIP(addr, 1, &opt);
+    listen_ = net_->CreateListenSocketIP(addr, 2, opt);
     if (listen_ == k_HSteamListenSocket_Invalid) {
         throw std::runtime_error("CreateListenSocketIP()");
     }
@@ -70,7 +63,7 @@ void server::start_listening() {
     }
 }
 
-void server::main_loop() {
+void server::run() {
     while (!common::quit.test(std::memory_order_relaxed)) {
         // receive all incoming messages from clients
         while (!common::quit.test(std::memory_order_relaxed)) {
@@ -84,25 +77,41 @@ void server::main_loop() {
             }
             assert(clients_.contains(gns_msg->m_conn));
 
-            std::println("received");
-
-            ::game::ClientMessage protobuf_msg;
-            if (!protobuf_msg.ParseFromArray(gns_msg->m_pData, gns_msg->m_cbSize)) {
+            common::client_msg client_msg;
+            client_msg.conn = gns_msg->m_conn;
+            if (!client_msg.payload.ParseFromArray(gns_msg->m_pData, gns_msg->m_cbSize)) {
                 std::println(stderr, "Failed parsed message");
             } else {
-                std::lock_guard lock(msgs_mutex_);
-                msgs_.push(std::move(protobuf_msg));
+                incomming_queue_.enqueue(std::move(client_msg));
             }
 
             gns_msg->Release();
         }
 
+        // send to clients
+        common::server_queue outgoing_queue;
+        swap(outgoing_queue, outgoing_queue_);
+        common::server_msg server_msg;
+        while (!common::quit.test(std::memory_order_relaxed) &&
+               outgoing_queue.try_dequeue(server_msg)) {
+            std::string data;
+            if (!server_msg.payload.SerializeToString(&data)) {
+                std::println(stderr, "Failed SerializeToString");
+            } else {
+                // TODO check return value
+                net_->SendMessageToConnection(server_msg.conn, data.data(),
+                                              static_cast<std::uint32_t>(data.size()),
+                                              static_cast<int>(server_msg.flag), nullptr);
+            }
+        }
+
         net_->RunCallbacks();
+
+        std::this_thread::sleep_for(std::chrono::milliseconds(5));
     }
 }
 
-void server::on_steam_net_connection_status_changed(
-    SteamNetConnectionStatusChangedCallback_t* info) {
+void server::on_status_changed(SteamNetConnectionStatusChangedCallback_t* info) {
     switch (info->m_info.m_eState) {
         case k_ESteamNetworkingConnectionState_None: {
             break;
@@ -130,11 +139,14 @@ void server::on_steam_net_connection_status_changed(
             std::println("k_ESteamNetworkingConnectionState_Connected");
             break;
         }
-        case k_ESteamNetworkingConnectionState_ClosedByPeer: {
-            std::println("k_ESteamNetworkingConnectionState_ClosedByPeer");
-            break;
-        }
+        case k_ESteamNetworkingConnectionState_ClosedByPeer:
         case k_ESteamNetworkingConnectionState_ProblemDetectedLocally: {
+            std::println("Close client: {}", info->m_hConn);
+            auto client = clients_.find(info->m_hConn);
+            if (client != clients_.end()) {
+                clients_.erase(info->m_hConn);
+                // TODO notify game loop
+            }
             net_->CloseConnection(info->m_hConn, 0, nullptr, false);
             break;
         }

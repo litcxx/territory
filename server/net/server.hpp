@@ -1,33 +1,34 @@
 #pragma once
 
-#include <mutex>
-#include <queue>
 #include <set>
 
 #include <steam/isteamnetworkingsockets.h>
 #include <steam/steamnetworkingtypes.h>
 
-#include "game.pb.h"
+#include "config/net_config.hpp"
+#include "utils/types.hpp"
 
 namespace lit::net {
 class server {
   public:
-    server();
+    explicit server(common::client_queue& incomming_queue, common::server_queue& outgoing_queue,
+                    common::net_config config);
     server(const server&) = delete;
     server& operator=(const server&) = delete;
     ~server();
 
+    void start_listening();
     void run();
+    void shutdown() noexcept;
 
   private:
-    void start_listening();
-    void main_loop();
-
+    // GNS status change callback
     inline static server* ptr_{nullptr};
-    static void on_status_changed(SteamNetConnectionStatusChangedCallback_t* info) {
-        ptr_->on_steam_net_connection_status_changed(info);
+    static void on_steam_net_connection_status_changed(
+        SteamNetConnectionStatusChangedCallback_t* info) {
+        ptr_->on_status_changed(info);
     }
-    void on_steam_net_connection_status_changed(SteamNetConnectionStatusChangedCallback_t* info);
+    void on_status_changed(SteamNetConnectionStatusChangedCallback_t* info);
 
     // GNS
     ISteamNetworkingSockets* net_{nullptr};
@@ -35,8 +36,10 @@ class server {
     HSteamNetPollGroup poll_{k_HSteamNetPollGroup_Invalid};
     std::set<HSteamNetConnection> clients_;
 
-    // Protobuf
-    std::mutex msgs_mutex_;
-    std::queue<::game::ClientMessage> msgs_;
+    // SHARED DATA
+    common::client_queue& incomming_queue_;
+    common::server_queue& outgoing_queue_;
+
+    common::net_config config_;
 };
 }  // namespace lit::net

@@ -4,7 +4,9 @@ target_link_libraries(server PRIVATE
     project_options
     project_warnings
     snet
-    GameNetworkingSockets::GameNetworkingSockets
+    sgame
+    common
 )
 
-add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/net)
+add_subdirectory(net)
+add_subdirectory(game)

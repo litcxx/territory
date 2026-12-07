@@ -39,4 +39,11 @@ target_compile_options(project_warnings INTERFACE
 add_subdirectory(server)
 add_subdirectory(client)
 add_subdirectory(third_party)
+add_subdirectory(common)
 add_subdirectory(proto)
+
+option(TEST "Build tests" ON)
+if (TEST)
+    enable_testing()
+    add_subdirectory(test)
+endif()

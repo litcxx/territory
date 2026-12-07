@@ -1,0 +1,59 @@
+#include "app.hpp"
+
+#include <atomic>
+#include <cassert>
+#include <stdexcept>
+
+#include "signal/handler.hpp"
+
+namespace lit::graphics {
+app::app() {
+    if (!SDL_Init(SDL_INIT_VIDEO)) {
+        throw std::runtime_error("Error: SDL_Init");
+    }
+    keys_ = SDL_GetKeyboardState(nullptr);
+
+    window_ = SDL_CreateWindow("territory", width_, height_, SDL_WINDOW_RESIZABLE);
+    if (!window_) {
+        cleanup();
+        throw std::runtime_error("Error: SDL_CreateWindow");
+    }
+
+    renderer_ = SDL_CreateRenderer(window_, nullptr);
+    if (!renderer_) {
+        cleanup();
+        throw std::runtime_error("Error: SDL_CreateRenderer");
+    }
+}
+
+app::~app() { cleanup(); }
+
+void app::cleanup() noexcept {
+    SDL_DestroyRenderer(renderer_);
+    SDL_DestroyWindow(window_);
+    SDL_Quit();
+}
+
+void app::run() {
+    while (!common::quit.test(std::memory_order_relaxed)) {
+        SDL_Event event{};
+        while (SDL_PollEvent(&event)) {
+            switch (event.type) {
+                case SDL_EVENT_QUIT: {
+                    common::quit.test_and_set(std::memory_order_relaxed);
+                    break;
+                }
+                case SDL_EVENT_WINDOW_RESIZED: {
+                    width_ = event.window.data1;
+                    height_ = event.window.data2;
+                    break;
+                }
+            }
+        }
+
+        SDL_SetRenderDrawColor(renderer_, 255, 255, 255, 255);
+        SDL_RenderClear(renderer_);
+        SDL_RenderPresent(renderer_);
+    }
+}
+}  // namespace lit::graphics
