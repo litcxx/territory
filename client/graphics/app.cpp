@@ -1,13 +1,19 @@
 #include "app.hpp"
 
+#include <SDL3/SDL_events.h>
+#include <SDL3/SDL_init.h>
+#include <SDL3/SDL_keyboard.h>
+#include <SDL3/SDL_render.h>
+#include <SDL3/SDL_video.h>
+
 #include <atomic>
 #include <cassert>
 #include <stdexcept>
 
 #include "signal/handler.hpp"
 
-namespace lit::graphics {
-app::app() {
+namespace lit::cgraphics {
+App::App() {
     if (!SDL_Init(SDL_INIT_VIDEO)) {
         throw std::runtime_error("Error: SDL_Init");
     }
@@ -26,15 +32,15 @@ app::app() {
     }
 }
 
-app::~app() { cleanup(); }
+App::~App() { cleanup(); }
 
-void app::cleanup() noexcept {
+void App::cleanup() noexcept {
     SDL_DestroyRenderer(renderer_);
     SDL_DestroyWindow(window_);
     SDL_Quit();
 }
 
-void app::run() {
+void App::run() {
     while (!common::quit.test(std::memory_order_relaxed)) {
         SDL_Event event{};
         while (SDL_PollEvent(&event)) {
@@ -48,6 +54,8 @@ void app::run() {
                     height_ = event.window.data2;
                     break;
                 }
+                default: {
+                }
             }
         }
 
@@ -56,4 +64,4 @@ void app::run() {
         SDL_RenderPresent(renderer_);
     }
 }
-}  // namespace lit::graphics
+}  // namespace lit::cgraphics

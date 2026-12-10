@@ -1,6 +1,6 @@
 add_library(common STATIC
-    net/gns.cpp
-    proto/messages.cpp
+    "net/gns.cpp"
+    "protocol/messages.cpp"
 )
 
 target_link_libraries(common
@@ -13,6 +13,6 @@ target_link_libraries(common
 )
 
 target_include_directories(common PUBLIC
-    ${CMAKE_CURRENT_SOURCE_DIR}
+    "${CMAKE_CURRENT_SOURCE_DIR}"
 )
 

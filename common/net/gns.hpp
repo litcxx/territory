@@ -1,11 +1,11 @@
 #pragma once
 
 namespace lit::common {
-class gns {
+class GNS {
   public:
-    gns();
-    gns(const gns&) = delete;
-    gns& operator=(const gns&) = delete;
-    ~gns();
+    GNS();
+    GNS(const GNS&) = delete;
+    GNS& operator=(const GNS&) = delete;
+    ~GNS();
 };
 }  // namespace lit::common

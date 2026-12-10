@@ -1,26 +1,26 @@
 #include "client.hpp"
 
+#include <steam/steamnetworkingtypes.h>
+
 #include <atomic>
 #include <cassert>
 #include <print>
 #include <thread>
 
-#include <steam/isteamnetworkingutils.h>
-#include <steam/steamnetworkingsockets.h>
-
 #include "signal/handler.hpp"
+#include "utils/types.hpp"
 
-namespace lit::net {
-client::client(SteamNetworkingIPAddr server_addr, common::server_queue& incoming_queue,
-               common::client_queue& outgoing_queue)
+namespace lit::cnet {
+Client::Client(SteamNetworkingIPAddr server_addr, common::ServerQueue& incoming_queue,
+               common::ClientQueue& outgoing_queue)
     : server_addr_{server_addr}, incoming_queue_{incoming_queue}, outgoing_queue_{outgoing_queue} {
-    assert(ptr_ == nullptr);
-    ptr_ = this;
+    assert(ptr == nullptr);
+    ptr = this;
 }
 
-client::~client() { shutdown(); }
+Client::~Client() { shutdown(); }
 
-void client::shutdown() noexcept {
+void Client::shutdown() noexcept {
     common::quit.test_and_set(std::memory_order_relaxed);
 
     if (net_) {
@@ -28,29 +28,29 @@ void client::shutdown() noexcept {
         conn_ = k_HSteamNetConnection_Invalid;
     }
 
-    ptr_ = nullptr;
+    ptr = nullptr;
 }
 
-void client::connect() {
+void Client::connect() {
     net_ = SteamNetworkingSockets();
 
-    SteamNetworkingConfigValue_t opt[2];
+    std::array<SteamNetworkingConfigValue_t, 2> opt{};
     opt[0].SetPtr(k_ESteamNetworkingConfig_Callback_ConnectionStatusChanged,
                   reinterpret_cast<void*>(on_status_changed));
     opt[1].SetInt32(k_ESteamNetworkingConfig_IP_AllowWithoutAuth, 1);
 
-    conn_ = net_->ConnectByIPAddress(server_addr_, 2, opt);
+    conn_ = net_->ConnectByIPAddress(server_addr_, 2, opt.data());
     if (conn_ == k_HSteamNetConnection_Invalid) {
         throw std::runtime_error("error: ConnectByIPAddress()");
     }
 }
 
-void client::run() {
+void Client::run() {
     while (!common::quit.test(std::memory_order_relaxed)) {
         // receive all incoming messages from server
         while (!common::quit.test(std::memory_order_relaxed)) {
-            ISteamNetworkingMessage* gns_msg{};
-            int n = net_->ReceiveMessagesOnConnection(conn_, &gns_msg, 1);
+            ISteamNetworkingMessage* gns_message{};
+            int n = net_->ReceiveMessagesOnConnection(conn_, &gns_message, 1);
             if (n == 0) {
                 break;
             }
@@ -58,31 +58,32 @@ void client::run() {
                 throw std::runtime_error("error: ReceiveMessagesOnConnection()");
             }
 
-            common::server_msg server_msg;
-            server_msg.conn = gns_msg->m_conn;
-            if (!server_msg.payload.ParseFromArray(gns_msg->m_pData, gns_msg->m_cbSize)) {
+            common::ServerMessage server_message;
+            server_message.conn = gns_message->m_conn;
+            if (!server_message.payload.ParseFromArray(gns_message->m_pData,
+                                                       gns_message->m_cbSize)) {
                 std::println(stderr, "Failed parsed message");
             } else {
-                incoming_queue_.enqueue(std::move(server_msg));
+                incoming_queue_.enqueue(std::move(server_message));
             }
 
-            gns_msg->Release();
+            gns_message->Release();
         }
 
         // send to server
-        common::client_queue outgoing_queue;
+        common::ClientQueue outgoing_queue;
         swap(outgoing_queue, outgoing_queue_);
-        common::client_msg client_msg;
+        common::ClientMessage client_message;
         while (!common::quit.test(std::memory_order_relaxed) &&
-               outgoing_queue.try_dequeue(client_msg)) {
+               outgoing_queue.try_dequeue(client_message)) {
             std::string data;
-            if (!client_msg.payload.SerializeToString(&data)) {
+            if (!client_message.payload.SerializeToString(&data)) {
                 std::println(stderr, "Failed SerializeToString");
             } else {
                 // TODO check return value
-                net_->SendMessageToConnection(client_msg.conn, data.data(),
+                net_->SendMessageToConnection(client_message.conn, data.data(),
                                               static_cast<std::uint32_t>(data.size()),
-                                              static_cast<int>(client_msg.flag), nullptr);
+                                              static_cast<int>(client_message.flag), nullptr);
             }
         }
 
@@ -92,25 +93,25 @@ void client::run() {
     }
 }
 
-void client::on_steam_net_connection_status_changed(
+void Client::on_steam_net_connection_status_changed(
     SteamNetConnectionStatusChangedCallback_t* info) {
     switch (info->m_info.m_eState) {
         case k_ESteamNetworkingConnectionState_None: {
-            std::println("client k_ESteamNetworkingConnectionState_None");
+            std::println("Client k_ESteamNetworkingConnectionState_None");
             break;
         }
         case k_ESteamNetworkingConnectionState_Connecting: {
-            std::println("client k_ESteamNetworkingConnectionState_Connecting");
+            std::println("Client k_ESteamNetworkingConnectionState_Connecting");
             break;
         };
         case k_ESteamNetworkingConnectionState_ProblemDetectedLocally: {
             net_->CloseConnection(conn_, 0, nullptr, false);
             conn_ = k_HSteamNetConnection_Invalid;
             throw std::runtime_error(
-                "client k_ESteamNetworkingConnectionState_ProblemDetectedLocally");
+                "Client k_ESteamNetworkingConnectionState_ProblemDetectedLocally");
         }
         case k_ESteamNetworkingConnectionState_ClosedByPeer: {
-            std::println("client k_ESteamNetworkingConnectionState_ClosedByPeer");
+            std::println("Client k_ESteamNetworkingConnectionState_ClosedByPeer");
             common::quit.test_and_set(std::memory_order_relaxed);
             break;
         }
@@ -119,4 +120,4 @@ void client::on_steam_net_connection_status_changed(
         }
     }
 }
-}  // namespace lit::net
+}  // namespace lit::cnet

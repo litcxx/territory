@@ -10,3 +10,4 @@ target_link_libraries(client PRIVATE
 
 add_subdirectory(net)
 add_subdirectory(graphics)
+add_subdirectory(game)

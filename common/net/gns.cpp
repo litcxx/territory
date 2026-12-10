@@ -1,19 +1,19 @@
 #include "gns.hpp"
 
+#include <steam/steamnetworkingsockets.h>
+
 #include <chrono>
 #include <thread>
 
-#include <steam/steamnetworkingsockets.h>
-
 namespace lit::common {
-gns::gns() {
-    SteamDatagramErrMsg errMsg;
-    if (!GameNetworkingSockets_Init(nullptr, errMsg)) {
-        throw std::runtime_error(std::format("GameNetworkingSockets_Init failed.  %s", errMsg));
+GNS::GNS() {
+    SteamDatagramErrMsg error;
+    if (!GameNetworkingSockets_Init(nullptr, error)) {
+        throw std::runtime_error(std::format("GameNetworkingSockets_Init failed.  %s", error));
     }
 }
 
-gns::~gns() {
+GNS::~GNS() {
     std::this_thread::sleep_for(std::chrono::milliseconds(500));
     GameNetworkingSockets_Kill();
 }

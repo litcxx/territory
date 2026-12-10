@@ -1,28 +1,30 @@
 #pragma once
 
-#include <cstdint>
-
 #include <steam/steamnetworkingtypes.h>
+
+#include <cstdint>
 
 #include "concurrentqueue/concurrentqueue.h"
 #include "game.pb.h"
 
 namespace lit::common {
-enum class net_flag : std::uint8_t {
-    kUnreliable = k_nSteamNetworkingSend_Unreliable,
-    kReliable = k_nSteamNetworkingSend_Reliable,
+enum class MessageFlag : std::uint8_t {
+    Unreliable = k_nSteamNetworkingSend_Unreliable,
+    Reliable = k_nSteamNetworkingSend_Reliable,
 };
 
 template <typename MessageType>
-struct net_msg {
+struct Message {
     MessageType payload;
     HSteamNetConnection conn;
-    net_flag flag;
+    MessageFlag flag;
 };
 
-using client_msg = net_msg<::game::ClientMessage>;
-using server_msg = net_msg<::game::ServerMessage>;
+using ClientMessage = Message<::game::ClientMessage>;
+using ServerMessage = Message<::game::ServerMessage>;
 
-using client_queue = moodycamel::ConcurrentQueue<client_msg>;
-using server_queue = moodycamel::ConcurrentQueue<server_msg>;
+using ClientQueue = moodycamel::ConcurrentQueue<ClientMessage>;
+using ServerQueue = moodycamel::ConcurrentQueue<ServerMessage>;
+
+using ClientInputMessage = ::game::Input;
 }  // namespace lit::common

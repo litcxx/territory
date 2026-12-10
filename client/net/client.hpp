@@ -5,14 +5,14 @@
 
 #include "utils/types.hpp"
 
-namespace lit::net {
-class client {
+namespace lit::cnet {
+class Client {
   public:
-    client(SteamNetworkingIPAddr server_addr, common::server_queue& incoming_queue,
-           common::client_queue& outgoing_queue);
-    client(const client&) = delete;
-    client& operator=(const client&) = delete;
-    ~client();
+    Client(SteamNetworkingIPAddr server_addr, common::ServerQueue& incoming_queue,
+           common::ClientQueue& outgoing_queue);
+    Client(const Client&) = delete;
+    Client& operator=(const Client&) = delete;
+    ~Client();
 
     void connect();
     void run();
@@ -21,9 +21,9 @@ class client {
 
   private:
     // GNS status change callback
-    static inline client* ptr_{nullptr};
+    static inline Client* ptr{nullptr};
     static void on_status_changed(SteamNetConnectionStatusChangedCallback_t* info) {
-        ptr_->on_steam_net_connection_status_changed(info);
+        ptr->on_steam_net_connection_status_changed(info);
     }
     void on_steam_net_connection_status_changed(SteamNetConnectionStatusChangedCallback_t* info);
 
@@ -33,7 +33,7 @@ class client {
     SteamNetworkingIPAddr server_addr_;
 
     // I/O
-    common::server_queue& incoming_queue_;
-    common::client_queue& outgoing_queue_;
+    common::ServerQueue& incoming_queue_;
+    common::ClientQueue& outgoing_queue_;
 };
-}  // namespace lit::net
+}  // namespace lit::cnet

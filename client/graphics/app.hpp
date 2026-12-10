@@ -2,13 +2,13 @@
 
 #include <SDL3/SDL.h>
 
-namespace lit::graphics {
-class app {
+namespace lit::cgraphics {
+class App {
   public:
-    app();
-    app(const app&) = delete;
-    app& operator=(const app&) = delete;
-    ~app();
+    App();
+    App(const App&) = delete;
+    App& operator=(const App&) = delete;
+    ~App();
 
     void run();
 
@@ -19,8 +19,6 @@ class app {
     SDL_Renderer* renderer_{};
     int width_{1600};
     int height_{900};
-    int logW_{640};
-    int logH_{320};
     const bool* keys_{};
 };
-}  // namespace lit::graphics
+}  // namespace lit::cgraphics

@@ -9,5 +9,5 @@ target_link_libraries(cnet PRIVATE
 )
 
 target_include_directories(cnet PUBLIC
-    ${CMAKE_CURRENT_SOURCE_DIR}
+    "${CMAKE_CURRENT_SOURCE_DIR}"
 )

@@ -1,21 +1,21 @@
 #pragma once
 
-#include <set>
-
 #include <steam/isteamnetworkingsockets.h>
 #include <steam/steamnetworkingtypes.h>
+
+#include <set>
 
 #include "config/net_config.hpp"
 #include "utils/types.hpp"
 
-namespace lit::net {
-class server {
+namespace lit::snet {
+class Server {
   public:
-    explicit server(common::client_queue& incomming_queue, common::server_queue& outgoing_queue,
-                    common::net_config config);
-    server(const server&) = delete;
-    server& operator=(const server&) = delete;
-    ~server();
+    explicit Server(common::ClientQueue& incomming_queue, common::ServerQueue& outgoing_queue,
+                    common::NetworkConfig config);
+    Server(const Server&) = delete;
+    Server& operator=(const Server&) = delete;
+    ~Server();
 
     void start_listening();
     void run();
@@ -23,10 +23,10 @@ class server {
 
   private:
     // GNS status change callback
-    inline static server* ptr_{nullptr};
+    inline static Server* ptr{nullptr};
     static void on_steam_net_connection_status_changed(
         SteamNetConnectionStatusChangedCallback_t* info) {
-        ptr_->on_status_changed(info);
+        ptr->on_status_changed(info);
     }
     void on_status_changed(SteamNetConnectionStatusChangedCallback_t* info);
 
@@ -37,9 +37,9 @@ class server {
     std::set<HSteamNetConnection> clients_;
 
     // SHARED DATA
-    common::client_queue& incomming_queue_;
-    common::server_queue& outgoing_queue_;
+    common::ClientQueue& incomming_queue_;
+    common::ServerQueue& outgoing_queue_;
 
-    common::net_config config_;
+    common::NetworkConfig config_;
 };
-}  // namespace lit::net
+}  // namespace lit::snet

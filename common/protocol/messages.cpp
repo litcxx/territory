@@ -3,6 +3,7 @@
 #include <steam/steamnetworkingtypes.h>
 
 #include "utils/time.hpp"
+#include "utils/types.hpp"
 
 namespace {
 ::game::ServerMessage make_protobuf_pong(std::uint32_t client_time_ms) {
@@ -22,12 +23,12 @@ namespace {
 }  // namespace
 
 namespace lit::common {
-net_msg<game::ServerMessage> make_pong(std::uint32_t client_time_ms, HSteamNetConnection conn,
-                                       net_flag flag) {
+Message<game::ServerMessage> make_pong(std::uint32_t client_time_ms, HSteamNetConnection conn,
+                                       MessageFlag flag) {
     return {.payload = make_protobuf_pong(client_time_ms), .conn = conn, .flag = flag};
 }
 
-net_msg<game::ClientMessage> make_ping(HSteamNetConnection conn, net_flag flag) {
+Message<game::ClientMessage> make_ping(HSteamNetConnection conn, MessageFlag flag) {
     return {.payload = make_protobuf_ping(), .conn = conn, .flag = flag};
 }
 }  // namespace lit::common

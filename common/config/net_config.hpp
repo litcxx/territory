@@ -3,7 +3,7 @@
 #include <cstdint>
 
 namespace lit::common {
-struct net_config {
+struct NetworkConfig {
     std::uint16_t port;
 };
 }  // namespace lit::common

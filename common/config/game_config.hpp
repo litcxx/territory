@@ -3,7 +3,7 @@
 #include <cstdint>
 
 namespace lit::common {
-struct game_config {
+struct GameConfig {
     std::uint8_t tick_rate;
     std::uint8_t snapshot_rate;
 };

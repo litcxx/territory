@@ -3,10 +3,8 @@
 #include <signal.h>
 
 #include <atomic>
-#include <cerrno>
 #include <cstdio>
-#include <cstring>
-#include <stdexcept>
+#include <cstdlib>
 
 namespace lit::common {
 inline std::atomic_flag quit;
@@ -20,7 +18,7 @@ inline void set_sigaction() {
 
     if (sigaction(SIGINT, &act, nullptr) == -1) {
         std::perror("sigaction");
-        throw std::runtime_error(strerror(errno));
+        exit(EXIT_FAILURE);
     }
 }
 }  // namespace lit::common

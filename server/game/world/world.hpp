@@ -2,31 +2,34 @@
 
 #include "config/game_config.hpp"
 #include "utils/types.hpp"
-#include "world/game_state.hpp"
+#include "world/world_state.hpp"
 
-namespace lit::game {
-class world {
+namespace lit::sgame {
+class World {
   public:
-    explicit world(common::client_queue& incoming_queue, common::server_queue& outgoing_queue,
-                   common::game_config config);
+    explicit World(common::ClientQueue& incoming_queue, common::ServerQueue& outgoing_queue,
+                   common::GameConfig config);
 
     void run();
 
   private:
     void tick(double dt);
+
     void dequeue_batch();
     void enqueue_batch();
-    void process(common::client_msg& client_msg);
-    void on_ping(common::client_msg& client_msg);
+
+    void process(common::ClientMessage& message);
+    void on_ping(common::ClientMessage& message);
+    void on_input(common::ClientMessage& message);
 
     // SHARED DATA
-    common::client_queue& incoming_queue_;
-    common::server_queue& outgoing_queue_;
+    common::ClientQueue& incoming_queue_;
+    common::ServerQueue& outgoing_queue_;
 
-    common::game_config config_;
-    game_state state_;
+    common::GameConfig config_;
+    WorldState state_;
 
-    std::vector<common::client_msg> incoming_msgs_;
-    std::vector<common::server_msg> outgoing_msgs_;
+    std::vector<common::ClientMessage> incoming_msgs_;
+    std::vector<common::ServerMessage> outgoing_msgs_;
 };
-}  // namespace lit::game
+}  // namespace lit::sgame
