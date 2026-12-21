@@ -3,6 +3,7 @@
 #include <SDL3/SDL_events.h>
 #include <SDL3/SDL_init.h>
 #include <SDL3/SDL_keyboard.h>
+#include <SDL3/SDL_rect.h>
 #include <SDL3/SDL_render.h>
 #include <SDL3/SDL_video.h>
 
@@ -61,6 +62,11 @@ void App::run() {
 
         SDL_SetRenderDrawColor(renderer_, 255, 255, 255, 255);
         SDL_RenderClear(renderer_);
+
+        SDL_FRect rect{.x = 55.f, .y = 55.f, .w = 32.f, .h = 32.f};
+        SDL_SetRenderDrawColor(renderer_, 255, 0, 0, 255);
+        SDL_RenderFillRect(renderer_, &rect);
+
         SDL_RenderPresent(renderer_);
     }
 }

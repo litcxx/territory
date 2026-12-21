@@ -1,7 +1,9 @@
 #include "client.hpp"
 
+#include <steam/isteamnetworkingsockets.h>
 #include <steam/steamnetworkingtypes.h>
 
+#include <array>
 #include <atomic>
 #include <cassert>
 #include <print>

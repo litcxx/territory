@@ -3,9 +3,11 @@
 #include <steam/steamnetworkingsockets.h>
 #include <steam/steamnetworkingtypes.h>
 
+#include <array>
 #include <atomic>
 #include <cassert>
 #include <print>
+#include <string>
 
 #include "config/net_config.hpp"
 #include "signal/handler.hpp"

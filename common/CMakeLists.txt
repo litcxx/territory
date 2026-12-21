@@ -1,6 +1,7 @@
 add_library(common STATIC
     "net/gns.cpp"
     "protocol/messages.cpp"
+    "net/packet_handler.cpp"
 )
 
 target_link_libraries(common

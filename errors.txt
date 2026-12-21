@@ -1,0 +1,448 @@
+.:
+CMakeLists.txt
+clang_format_tidy
+client
+common
+compile_flags
+issues.md
+proto
+server
+test
+text.txt
+third_party
+
+./clang_format_tidy:
+CMakeLists.txt
+
+./client:
+CMakeLists.txt
+game
+graphics
+main.cpp
+net
+
+./client/game:
+CMakeLists.txt
+world
+
+./client/game/world:
+world.cpp
+world.hpp
+
+./client/graphics:
+CMakeLists.txt
+app.cpp
+app.hpp
+
+./client/net:
+CMakeLists.txt
+client.cpp
+client.hpp
+
+./common:
+CMakeLists.txt
+config
+game
+net
+protocol
+signal
+utils
+
+./common/config:
+game_config.hpp
+net_config.hpp
+
+./common/game:
+state
+
+./common/game/state:
+unit.hpp
+
+./common/net:
+gns.cpp
+gns.hpp
+session.hpp
+
+./common/protocol:
+messages.cpp
+messages.hpp
+
+./common/signal:
+handler.hpp
+
+./common/utils:
+time.hpp
+types.hpp
+
+./compile_flags:
+CMakeLists.txt
+
+./proto:
+CMakeLists.txt
+game.proto
+
+./server:
+CMakeLists.txt
+game
+main.cpp
+net
+
+./server/game:
+CMakeLists.txt
+state
+world
+
+./server/game/state:
+unit.hpp
+
+./server/game/world:
+world.cpp
+world.hpp
+world_state.hpp
+
+./server/net:
+CMakeLists.txt
+server.cpp
+server.hpp
+
+./test:
+CMakeLists.txt
+smoke_net
+
+./test/smoke_net:
+CMakeLists.txt
+net.cpp
+
+./third_party:
+CMakeLists.txt
+cmake_minimum_required(VERSION 4.4)
+
+project(territory)
+
+set(CMAKE_CXX_STANDARD 23)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
+
+option(BUILD_SERVER "Build dedicated server" ON)
+option(BUILD_CLIENT "Build game client" ON)
+option(BUILD_TESTS  "Build tests" ON)
+
+add_subdirectory(compile_flags)
+add_subdirectory(clang_format_tidy)
+add_subdirectory(third_party)
+add_subdirectory(common)
+add_subdirectory(proto)
+
+if (BUILD_SERVER)
+    add_subdirectory(server)
+endif()
+
+if (BUILD_CLIENT)
+    add_subdirectory(client)
+endif()
+
+if (BUILD_TESTS)
+    enable_testing()
+    add_subdirectory(test)
+endif()
+find_package(GTest CONFIG REQUIRED)
+find_package(glm CONFIG REQUIRED)
+find_package(GameNetworkingSockets CONFIG REQUIRED)
+add_executable(server main.cpp)
+
+target_link_libraries(server PRIVATE
+    project_options
+    project_warnings
+    snet
+    sgame
+    common
+)
+
+add_subdirectory(net)
+add_subdirectory(game)
+add_library(snet STATIC
+    server.cpp
+)
+
+target_link_libraries(snet PRIVATE
+    project_options
+    project_warnings
+    common
+)
+
+target_include_directories(snet PUBLIC
+    "${CMAKE_CURRENT_SOURCE_DIR}"
+)
+
+[100%] Running clang-tidy ...
+/home/litcxx/dev/git/territory/client/main.cpp:16:5: warning: an exception may be thrown in function 'main' which should not throw exceptions [bugprone-exception-escape]
+   16 | int main() {
+      |     ^
+/usr/bin/../lib/gcc/x86_64-linux-gnu/16/../../../../include/c++/16/format:243:5: note: frame #0: unhandled exception of type 'format_error' may be thrown in function '__throw_format_error' here
+  243 |   { _GLIBCXX_THROW_OR_ABORT(format_error(__what)); }
+      |     ^
+/usr/bin/../lib/gcc/x86_64-linux-gnu/16/../../../../include/x86_64-linux-gnu/c++/16/bits/c++config.h:262:42: note: expanded from macro '_GLIBCXX_THROW_OR_ABORT'
+  262 | #  define _GLIBCXX_THROW_OR_ABORT(_EXC) (throw (_EXC))
+      |                                          ^
+/usr/bin/../lib/gcc/x86_64-linux-gnu/16/../../../../include/c++/16/format:264:5: note: frame #1: function '__conflicting_indexing_in_format_string' calls function '__throw_format_error' here
+  264 |   { __throw_format_error("format error: conflicting indexing style in format string"); }
+      |     ^
+/usr/bin/../lib/gcc/x86_64-linux-gnu/16/../../../../include/c++/16/format:315:4: note: frame #2: function 'next_arg_id' calls function '__conflicting_indexing_in_format_string' here
+  315 |           __format::__conflicting_indexing_in_format_string();
+      |           ^
+/usr/bin/../lib/gcc/x86_64-linux-gnu/16/../../../../include/c++/16/format:5016:20: note: frame #3: function '_M_scan' calls function 'next_arg_id' here
+ 5016 |             _M_format_arg(_M_pc.next_arg_id());
+      |                           ^
+/usr/bin/../lib/gcc/x86_64-linux-gnu/16/../../../../include/c++/16/format:5296:4: note: frame #4: function '__do_vformat_to<std::__format::_Sink_iter<char>, char, std::basic_format_context<std::__format::_Sink_iter<char>, char>>' calls function '_M_scan' here
+ 5296 |           __scanner._M_scan();
+      |           ^
+/usr/bin/../lib/gcc/x86_64-linux-gnu/16/../../../../include/c++/16/format:5386:14: note: frame #5: function 'vformat_to<std::__format::_Sink_iter<char>>' calls function '__do_vformat_to<std::__format::_Sink_iter<char>, char, std::basic_format_context<std::__format::_Sink_iter<char>, char>>' here
+ 5386 |     { return __format::__do_vformat_to(std::move(__out), __fmt, __args); }
+      |              ^
+/usr/bin/../lib/gcc/x86_64-linux-gnu/16/../../../../include/c++/16/print:379:2: note: frame #6: function 'println<>' calls function 'vformat_to<std::__format::_Sink_iter<char>>' here
+  379 |         std::vformat_to(__format::_File_sink(__stream, true).out(),
+      |         ^
+/usr/bin/../lib/gcc/x86_64-linux-gnu/16/../../../../include/c++/16/print:395:7: note: frame #7: function 'println<>' calls function 'println<>' here
+  395 |     { std::println(stdout, __fmt, std::forward<_Args>(__args)...); }
+      |       ^
+/home/litcxx/dev/git/territory/client/main.cpp:17:5: note: frame #8: function 'main' calls function 'println<>' here
+   17 |     std::println("client");
+      |     ^
+/home/litcxx/dev/git/territory/client/main.cpp:41:16: warning: no header providing "std::jthread" is directly included [misc-include-cleaner]
+    7 |     const std::jthread net_thread([&] {
+      |                ^
+/home/litcxx/dev/git/territory/client/net/client.cpp:35:12: warning: no header providing "SteamNetworkingSockets" is directly included [misc-include-cleaner]
+    3 |     net_ = SteamNetworkingSockets();
+      |            ^
+/home/litcxx/dev/git/territory/client/net/client.cpp:37:10: warning: no header providing "std::array" is directly included [misc-include-cleaner]
+    5 |     std::array<SteamNetworkingConfigValue_t, 2> opt{};
+      |          ^
+/home/litcxx/dev/git/territory/client/net/client.cpp:37:53: warning: enum value of type 'ESteamNetworkingConfigDataType' initialized with invalid value of 0, enum doesn't have a zero-value enumerator [bugprone-invalid-enum-default-initialization]
+   37 |     std::array<SteamNetworkingConfigValue_t, 2> opt{};
+      |                                                     ^
+/usr/local/include/GameNetworkingSockets/steam/steamnetworkingtypes.h:1133:6: note: enum is defined here
+ 1133 | enum ESteamNetworkingConfigDataType
+      |      ^
+/home/litcxx/dev/git/territory/client/net/client.cpp:39:19: warning: do not use reinterpret_cast [cppcoreguidelines-pro-type-reinterpret-cast]
+   39 |                   reinterpret_cast<void*>(on_status_changed));
+      |                   ^
+/home/litcxx/dev/git/territory/client/net/client.cpp:44:20: warning: no header providing "std::runtime_error" is directly included [misc-include-cleaner]
+    8 |         throw std::runtime_error("error: ConnectByIPAddress()");
+      |                    ^
+/home/litcxx/dev/git/territory/client/net/client.cpp:53:13: warning: variable 'n' of type 'int' can be declared 'const' [misc-const-correctness]
+   53 |             int n = net_->ReceiveMessagesOnConnection(conn_, &gns_message, 1);
+      |             ^
+      |                 const 
+/home/litcxx/dev/git/territory/client/net/client.cpp:67:46: warning: no header providing "std::move" is directly included [misc-include-cleaner]
+    9 |                 incoming_queue_.enqueue(std::move(server_message));
+      |                                              ^
+/home/litcxx/dev/git/territory/client/net/client.cpp:75:9: warning: no header providing "moodycamel::swap" is directly included [misc-include-cleaner]
+    3 |         swap(outgoing_queue, outgoing_queue_);
+      |         ^
+/home/litcxx/dev/git/territory/client/net/client.cpp:79:18: warning: no header providing "std::string" is directly included [misc-include-cleaner]
+    8 |             std::string data;
+      |                  ^
+/home/litcxx/dev/git/territory/client/net/client.cpp:85:64: warning: no header providing "std::uint32_t" is directly included [misc-include-cleaner]
+    7 |                                               static_cast<std::uint32_t>(data.size()),
+      |                                                                ^
+/home/litcxx/dev/git/territory/client/net/client.cpp:92:50: warning: no header providing "std::chrono::milliseconds" is directly included [misc-include-cleaner]
+    7 |         std::this_thread::sleep_for(std::chrono::milliseconds(5));
+      |                                                  ^
+/home/litcxx/dev/git/territory/common/net/gns.cpp:10:5: warning: no header providing "SteamDatagramErrMsg" is directly included [misc-include-cleaner]
+    4 | 
+    5 | #include <chrono>
+    6 | #include <thread>
+    7 | 
+    8 | namespace lit::common {
+    9 | GNS::GNS() {
+   10 |     SteamDatagramErrMsg error;
+      |     ^
+/home/litcxx/dev/git/territory/common/net/gns.cpp:12:20: warning: no header providing "std::runtime_error" is directly included [misc-include-cleaner]
+    6 | #include <thread>
+    7 | 
+    8 | namespace lit::common {
+    9 | GNS::GNS() {
+   10 |     SteamDatagramErrMsg error;
+   11 |     if (!GameNetworkingSockets_Init(nullptr, error)) {
+   12 |         throw std::runtime_error(std::format("GameNetworkingSockets_Init failed.  %s", error));
+      |                    ^
+/home/litcxx/dev/git/territory/common/net/gns.cpp:12:39: warning: no header providing "std::format" is directly included [misc-include-cleaner]
+    6 | #include <thread>
+    7 | 
+    8 | namespace lit::common {
+    9 | GNS::GNS() {
+   10 |     SteamDatagramErrMsg error;
+   11 |     if (!GameNetworkingSockets_Init(nullptr, error)) {
+   12 |         throw std::runtime_error(std::format("GameNetworkingSockets_Init failed.  %s", error));
+      |                                       ^
+/home/litcxx/dev/git/territory/common/protocol/messages.cpp:9:9: warning: no header providing "game::ServerMessage" is directly included [misc-include-cleaner]
+    3 | #include <steam/steamnetworkingtypes.h>
+    4 | 
+    5 | #include "utils/time.hpp"
+    6 | #include "utils/types.hpp"
+    7 | 
+    8 | namespace {
+    9 | ::game::ServerMessage make_protobuf_pong(std::uint32_t client_time_ms) {
+      |         ^
+/home/litcxx/dev/git/territory/common/protocol/messages.cpp:9:47: warning: no header providing "std::uint32_t" is directly included [misc-include-cleaner]
+    4 | 
+    5 | #include "utils/time.hpp"
+    6 | #include "utils/types.hpp"
+    7 | 
+    8 | namespace {
+    9 | ::game::ServerMessage make_protobuf_pong(std::uint32_t client_time_ms) {
+      |                                               ^
+/home/litcxx/dev/git/territory/common/protocol/messages.cpp:11:13: warning: no header providing "game::Pong" is directly included [misc-include-cleaner]
+   11 |     ::game::Pong* pong = msg.mutable_pong();
+      |             ^
+/home/litcxx/dev/git/territory/common/protocol/messages.cpp:16:9: warning: no header providing "game::ClientMessage" is directly included [misc-include-cleaner]
+   16 | ::game::ClientMessage make_protobuf_ping() {
+      |         ^
+/home/litcxx/dev/git/territory/common/protocol/messages.cpp:18:13: warning: no header providing "game::Ping" is directly included [misc-include-cleaner]
+   18 |     ::game::Ping* ping = msg.mutable_ping();
+      |             ^
+/home/litcxx/dev/git/territory/common/signal/handler.hpp:10:25: warning: variable 'quit' is non-const and globally accessible, consider making it const [cppcoreguidelines-avoid-non-const-global-variables]
+   10 | inline std::atomic_flag quit;
+      |                         ^
+/home/litcxx/dev/git/territory/common/signal/handler.hpp:21:9: warning: function is not thread safe [concurrency-mt-unsafe]
+   21 |         exit(EXIT_FAILURE);
+      |         ^
+/home/litcxx/dev/git/territory/common/utils/types.hpp:17:8: warning: constructor does not initialize these fields: conn, flag [cppcoreguidelines-pro-type-member-init]
+   17 | struct Message {
+      |        ^
+   18 |     MessageType payload;
+   19 |     HSteamNetConnection conn;
+      |                             
+      |                             {}
+/home/litcxx/dev/git/territory/server/game/world/world.cpp:15:22: warning: no header providing "lit::common::GameConfig" is directly included [misc-include-cleaner]
+    8 | #include "game.pb.h"
+    9 | #include "protocol/messages.hpp"
+   10 | #include "signal/handler.hpp"
+   11 | #include "utils/types.hpp"
+   12 | 
+   13 | namespace lit::sgame {
+   14 | World::World(common::ClientQueue& incoming_queue, common::ServerQueue& outgoing_queue,
+   15 |              common::GameConfig config)
+      |                      ^
+/home/litcxx/dev/git/territory/server/game/world/world.cpp:24:36: warning: no header providing "std::memory_order_relaxed" is directly included [misc-include-cleaner]
+    3 |     while (!common::quit.test(std::memory_order_relaxed)) {
+      |                                    ^
+/home/litcxx/dev/git/territory/server/game/world/world.cpp:47:16: warning: no header providing "std::size_t" is directly included [misc-include-cleaner]
+    5 |     const std::size_t size = incoming_queue_.size_approx();
+      |                ^
+/home/litcxx/dev/git/territory/server/game/world/world.cpp:80:13: warning: method 'on_input' can be made static [readability-convert-member-functions-to-static]
+   80 | void World::on_input(common::ClientMessage& message) { std::println("on input: {}", message.conn); }
+      |             ^
+/home/litcxx/dev/git/territory/server/game/world/world.hpp:26:26: warning: member 'incoming_queue_' of type 'common::ClientQueue &' (aka 'moodycamel::ConcurrentQueue<Message< ::game::ClientMessage>> &') is a reference [cppcoreguidelines-avoid-const-or-ref-data-members]
+   26 |     common::ClientQueue& incoming_queue_;
+      |                          ^
+/home/litcxx/dev/git/territory/server/game/world/world.hpp:27:26: warning: member 'outgoing_queue_' of type 'common::ServerQueue &' (aka 'moodycamel::ConcurrentQueue<Message< ::game::ServerMessage>> &') is a reference [cppcoreguidelines-avoid-const-or-ref-data-members]
+   27 |     common::ServerQueue& outgoing_queue_;
+      |                          ^
+/home/litcxx/dev/git/territory/server/main.cpp:11:5: warning: an exception may be thrown in function 'main' which should not throw exceptions [bugprone-exception-escape]
+   11 | int main() {
+      |     ^
+/usr/bin/../lib/gcc/x86_64-linux-gnu/16/../../../../include/c++/16/format:243:5: note: frame #0: unhandled exception of type 'format_error' may be thrown in function '__throw_format_error' here
+  243 |   { _GLIBCXX_THROW_OR_ABORT(format_error(__what)); }
+      |     ^
+/usr/bin/../lib/gcc/x86_64-linux-gnu/16/../../../../include/x86_64-linux-gnu/c++/16/bits/c++config.h:262:42: note: expanded from macro '_GLIBCXX_THROW_OR_ABORT'
+  262 | #  define _GLIBCXX_THROW_OR_ABORT(_EXC) (throw (_EXC))
+      |                                          ^
+/usr/bin/../lib/gcc/x86_64-linux-gnu/16/../../../../include/c++/16/format:264:5: note: frame #1: function '__conflicting_indexing_in_format_string' calls function '__throw_format_error' here
+  264 |   { __throw_format_error("format error: conflicting indexing style in format string"); }
+      |     ^
+/usr/bin/../lib/gcc/x86_64-linux-gnu/16/../../../../include/c++/16/format:315:4: note: frame #2: function 'next_arg_id' calls function '__conflicting_indexing_in_format_string' here
+  315 |           __format::__conflicting_indexing_in_format_string();
+      |           ^
+/usr/bin/../lib/gcc/x86_64-linux-gnu/16/../../../../include/c++/16/format:5016:20: note: frame #3: function '_M_scan' calls function 'next_arg_id' here
+ 5016 |             _M_format_arg(_M_pc.next_arg_id());
+      |                           ^
+/usr/bin/../lib/gcc/x86_64-linux-gnu/16/../../../../include/c++/16/format:5296:4: note: frame #4: function '__do_vformat_to<std::__format::_Sink_iter<char>, char, std::basic_format_context<std::__format::_Sink_iter<char>, char>>' calls function '_M_scan' here
+ 5296 |           __scanner._M_scan();
+      |           ^
+/usr/bin/../lib/gcc/x86_64-linux-gnu/16/../../../../include/c++/16/format:5386:14: note: frame #5: function 'vformat_to<std::__format::_Sink_iter<char>>' calls function '__do_vformat_to<std::__format::_Sink_iter<char>, char, std::basic_format_context<std::__format::_Sink_iter<char>, char>>' here
+ 5386 |     { return __format::__do_vformat_to(std::move(__out), __fmt, __args); }
+      |              ^
+/usr/bin/../lib/gcc/x86_64-linux-gnu/16/../../../../include/c++/16/print:379:2: note: frame #6: function 'println<>' calls function 'vformat_to<std::__format::_Sink_iter<char>>' here
+  379 |         std::vformat_to(__format::_File_sink(__stream, true).out(),
+      |         ^
+/usr/bin/../lib/gcc/x86_64-linux-gnu/16/../../../../include/c++/16/print:395:7: note: frame #7: function 'println<>' calls function 'println<>' here
+  395 |     { std::println(stdout, __fmt, std::forward<_Args>(__args)...); }
+      |       ^
+/home/litcxx/dev/git/territory/server/main.cpp:12:5: note: frame #8: function 'main' calls function 'println<>' here
+   12 |     std::println("server");
+      |     ^
+/home/litcxx/dev/git/territory/server/main.cpp:30:16: warning: no header providing "std::jthread" is directly included [misc-include-cleaner]
+    2 |     const std::jthread game_thread([&] { world.run(); });
+      |                ^
+/home/litcxx/dev/git/territory/server/net/server.cpp:3:1: warning: included header steamnetworkingsockets.h is not used directly [misc-include-cleaner]
+    3 | #include <steam/steamnetworkingsockets.h>
+      | ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    4 | #include <steam/steamnetworkingtypes.h>
+/home/litcxx/dev/git/territory/server/net/server.cpp:14:24: warning: no header providing "lit::common::ClientQueue" is directly included [misc-include-cleaner]
+   12 | 
+   13 | namespace lit::snet {
+   14 | Server::Server(common::ClientQueue& incomming_queue, common::ServerQueue& outgoing_queue,
+      |                        ^
+/home/litcxx/dev/git/territory/server/net/server.cpp:14:62: warning: no header providing "lit::common::ServerQueue" is directly included [misc-include-cleaner]
+   14 | Server::Server(common::ClientQueue& incomming_queue, common::ServerQueue& outgoing_queue,
+      |                                                              ^
+/home/litcxx/dev/git/territory/server/net/server.cpp:28:14: warning: variable 'client' of type 'unsigned int' can be declared 'const' [misc-const-correctness]
+   28 |         for (auto client : clients_) {
+      |              ^
+      |                   const 
+/home/litcxx/dev/git/territory/server/net/server.cpp:46:12: warning: no header providing "SteamNetworkingSockets" is directly included [misc-include-cleaner]
+    3 |     net_ = SteamNetworkingSockets();
+      |            ^
+/home/litcxx/dev/git/territory/server/net/server.cpp:52:10: warning: no header providing "std::array" is directly included [misc-include-cleaner]
+    6 |     std::array<SteamNetworkingConfigValue_t, 2> opt{};
+      |          ^
+/home/litcxx/dev/git/territory/server/net/server.cpp:52:53: warning: enum value of type 'ESteamNetworkingConfigDataType' initialized with invalid value of 0, enum doesn't have a zero-value enumerator [bugprone-invalid-enum-default-initialization]
+   52 |     std::array<SteamNetworkingConfigValue_t, 2> opt{};
+      |                                                     ^
+/usr/local/include/GameNetworkingSockets/steam/steamnetworkingtypes.h:1133:6: note: enum is defined here
+ 1133 | enum ESteamNetworkingConfigDataType
+      |      ^
+/home/litcxx/dev/git/territory/server/net/server.cpp:54:19: warning: do not use reinterpret_cast [cppcoreguidelines-pro-type-reinterpret-cast]
+   54 |                   reinterpret_cast<void*>(on_steam_net_connection_status_changed));
+      |                   ^
+/home/litcxx/dev/git/territory/server/net/server.cpp:59:20: warning: no header providing "std::runtime_error" is directly included [misc-include-cleaner]
+    9 |         throw std::runtime_error("CreateListenSocketIP()");
+      |                    ^
+/home/litcxx/dev/git/territory/server/net/server.cpp:82:21: warning: no header providing "lit::common::ClientMessage" is directly included [misc-include-cleaner]
+   82 |             common::ClientMessage client_message;
+      |                     ^
+/home/litcxx/dev/git/territory/server/net/server.cpp:88:47: warning: no header providing "std::move" is directly included [misc-include-cleaner]
+    9 |                 incomming_queue_.enqueue(std::move(client_message));
+      |                                               ^
+/home/litcxx/dev/git/territory/server/net/server.cpp:96:9: warning: no header providing "moodycamel::swap" is directly included [misc-include-cleaner]
+    3 |         swap(outgoing_queue, outgoing_queue_);
+      |         ^
+/home/litcxx/dev/git/territory/server/net/server.cpp:97:17: warning: no header providing "lit::common::ServerMessage" is directly included [misc-include-cleaner]
+   97 |         common::ServerMessage server_message;
+      |                 ^
+/home/litcxx/dev/git/territory/server/net/server.cpp:100:18: warning: no header providing "std::string" is directly included [misc-include-cleaner]
+    9 |             std::string data;
+      |                  ^
+/home/litcxx/dev/git/territory/server/net/server.cpp:106:64: warning: no header providing "std::uint32_t" is directly included [misc-include-cleaner]
+    8 |                                               static_cast<std::uint32_t>(data.size()),
+      |                                                                ^
+/home/litcxx/dev/git/territory/server/net/server.cpp:113:27: warning: no header providing "std::this_thread::sleep_for" is directly included [misc-include-cleaner]
+    9 |         std::this_thread::sleep_for(std::chrono::milliseconds(5));
+      |                           ^
+/home/litcxx/dev/git/territory/server/net/server.cpp:113:50: warning: no header providing "std::chrono::milliseconds" is directly included [misc-include-cleaner]
+    8 |         std::this_thread::sleep_for(std::chrono::milliseconds(5));
+      |                                                  ^
+/home/litcxx/dev/git/territory/server/net/server.cpp:126:58: warning: no header providing "k_EResultOK" is directly included [misc-include-cleaner]
+    3 |             if (net_->AcceptConnection(info->m_hConn) != k_EResultOK) {
+      |                                                          ^
+/home/litcxx/dev/git/territory/test/smoke_net/net.cpp:3:1: warning: included header steamnetworkingsockets.h is not used directly [misc-include-cleaner]
+    3 | #include <steam/steamnetworkingsockets.h>
+      | ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    4 | 
+/home/litcxx/dev/git/territory/test/smoke_net/net.cpp:31:5: warning: no header providing "SteamNetworkingIPAddr" is directly included [misc-include-cleaner]
+    4 |     SteamNetworkingIPAddr server_addr{};
+      |     ^
+[100%] Built target clang-tidy-check
