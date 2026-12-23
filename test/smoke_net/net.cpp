@@ -12,9 +12,9 @@
 #include "config/game_config.hpp"
 #include "config/net_config.hpp"
 #include "net/gns.hpp"
-#include "protocol/messages.hpp"
+#include "proto/messages.hpp"
+#include "proto/types.hpp"
 #include "server.hpp"
-#include "utils/types.hpp"
 #include "world/world.hpp"
 
 namespace {
@@ -54,7 +54,7 @@ TEST(Net, ReliablePingPong) {
     const std::jthread client_thread([&] { client.run(); });
 
     std::vector<lit::common::ClientMessage> messages(
-        msg_num, lit::common::make_ping(client.get_conn(), lit::common::MessageFlag::Reliable));
+        msg_num, lit::common::make_ping(k_nSteamNetworkingSend_Reliable));
     client_outgoing_queue.enqueue_bulk(messages.begin(), msg_num);
     std::this_thread::sleep_for(time_out);
 

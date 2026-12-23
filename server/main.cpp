@@ -4,8 +4,8 @@
 #include "config/net_config.hpp"
 #include "net/gns.hpp"
 #include "net/server.hpp"
+#include "proto/types.hpp"
 #include "signal/handler.hpp"
-#include "utils/types.hpp"
 #include "world/world.hpp"
 
 int main() {

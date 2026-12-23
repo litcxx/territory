@@ -38,7 +38,7 @@ message Ping {
 }
 
 message Input {
-  uint32 sequence_id = 1;
+  uint32 client_tick = 1;
   sint32 move_x = 2;
   sint32 move_y = 3;
 }

@@ -3,7 +3,7 @@
 #include <steam/isteamnetworkingsockets.h>
 #include <steam/steamnetworkingtypes.h>
 
-#include "utils/types.hpp"
+#include "proto/types.hpp"
 
 namespace lit::cnet {
 class Client {

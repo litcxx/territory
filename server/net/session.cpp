@@ -2,7 +2,7 @@
 
 #include <utility>
 
-#include "utils/types.hpp"
+#include "proto/types.hpp"
 
 namespace lit::net {
 

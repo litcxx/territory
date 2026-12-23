@@ -11,8 +11,8 @@
 #include "config/net_config.hpp"
 #include "net/client.hpp"
 #include "net/gns.hpp"
+#include "proto/types.hpp"
 #include "signal/handler.hpp"
-#include "utils/types.hpp"
 
 int main(int argc, char** argv) {
     // COMMAND LINE ARGUMENTS
@@ -54,6 +54,6 @@ int main(int argc, char** argv) {
     }
 
     // GRAPHICS
-    lit::cgraphics::App app;
+    lit::cgraphics::App app(outgoing_queue);
     app.run();
 }

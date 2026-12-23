@@ -1,7 +1,7 @@
 #pragma once
 
 #include "config/game_config.hpp"
-#include "utils/types.hpp"
+#include "proto/types.hpp"
 #include "world/world_state.hpp"
 
 namespace lit::sgame {

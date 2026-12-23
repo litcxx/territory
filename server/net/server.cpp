@@ -106,7 +106,7 @@ void Server::run() {
                 // TODO check return value
                 net_->SendMessageToConnection(server_message.conn, data.data(),
                                               static_cast<std::uint32_t>(data.size()),
-                                              static_cast<int>(server_message.flag), nullptr);
+                                              server_message.send_flags, nullptr);
             }
         }
 

@@ -1,6 +1,6 @@
 add_library(common STATIC
     "net/gns.cpp"
-    "protocol/messages.cpp"
+    "proto/messages.cpp"
     "net/packet_handler.cpp"
 )
 

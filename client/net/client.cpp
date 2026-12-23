@@ -9,8 +9,8 @@
 #include <print>
 #include <thread>
 
+#include "proto/types.hpp"
 #include "signal/handler.hpp"
-#include "utils/types.hpp"
 
 namespace lit::cnet {
 Client::Client(SteamNetworkingIPAddr server_addr, common::ServerQueue& incoming_queue,
@@ -83,9 +83,9 @@ void Client::run() {
                 std::println(stderr, "Failed SerializeToString");
             } else {
                 // TODO check return value
-                net_->SendMessageToConnection(client_message.conn, data.data(),
+                net_->SendMessageToConnection(conn_, data.data(),
                                               static_cast<std::uint32_t>(data.size()),
-                                              static_cast<int>(client_message.flag), nullptr);
+                                              client_message.send_flags, nullptr);
             }
         }
 

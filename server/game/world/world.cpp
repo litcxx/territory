@@ -6,9 +6,9 @@
 #include <thread>
 
 #include "game.pb.h"
-#include "protocol/messages.hpp"
+#include "proto/messages.hpp"
+#include "proto/types.hpp"
 #include "signal/handler.hpp"
-#include "utils/types.hpp"
 
 namespace lit::sgame {
 World::World(common::ClientQueue& incoming_queue, common::ServerQueue& outgoing_queue,
@@ -74,7 +74,7 @@ void World::process(common::ClientMessage& message) {
 
 void World::on_ping(common::ClientMessage& message) {
     outgoing_msgs_.push_back(common::make_pong(message.payload.ping().client_time_ms(),
-                                               message.conn, common::MessageFlag::Reliable));
+                                               message.conn, k_nSteamNetworkingSend_Reliable));
 }
 
 void World::on_input(common::ClientMessage& message) { std::println("on input: {}", message.conn); }

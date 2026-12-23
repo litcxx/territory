@@ -6,7 +6,7 @@
 #include <set>
 
 #include "config/net_config.hpp"
-#include "utils/types.hpp"
+#include "proto/types.hpp"
 
 namespace lit::snet {
 class Server {

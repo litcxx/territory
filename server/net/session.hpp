@@ -3,7 +3,7 @@
 #include <steam/steamnetworkingtypes.h>
 
 #include "net/packet_handler.hpp"
-#include "utils/types.hpp"
+#include "proto/types.hpp"
 
 namespace lit::net {
 class Session {

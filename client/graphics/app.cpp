@@ -17,6 +17,7 @@
 #include "game/state/input.hpp"
 #include "game/state/unit.hpp"
 #include "game/systems/movement_system.hpp"
+#include "proto/messages.hpp"
 #include "signal/handler.hpp"
 
 namespace {
@@ -35,23 +36,18 @@ void debug_text(SDL_Renderer* renderer, float& y, std::format_string<Args...> fm
 }  // namespace
 
 namespace lit::cgraphics {
-App::App() {
+App::App(common::ClientQueue& outgoing_queue) : outgoing_queue_{outgoing_queue} {
     if (!SDL_Init(SDL_INIT_VIDEO)) {
         throw std::runtime_error("Error: SDL_Init");
     }
     keys_ = SDL_GetKeyboardState(nullptr);
 
-    window_ = SDL_CreateWindow("territory", width_, height_, SDL_WINDOW_RESIZABLE);
-    if (!window_) {
+    if (!SDL_CreateWindowAndRenderer("territory", width_, height_, SDL_WINDOW_RESIZABLE, &window_,
+                                     &renderer_)) {
         cleanup();
-        throw std::runtime_error("Error: SDL_CreateWindow");
+        throw std::runtime_error("Error: SDL_CreateWindowAndRenderer");
     }
-
-    renderer_ = SDL_CreateRenderer(window_, nullptr);
-    if (!renderer_) {
-        cleanup();
-        throw std::runtime_error("Error: SDL_CreateRenderer");
-    }
+    // SDL_SetRenderVSync(renderer_, 1);
 }
 
 App::~App() { cleanup(); }
@@ -64,10 +60,11 @@ void App::cleanup() noexcept {
 
 void App::run() {
     common::UnitBody unit{};
+    std::uint32_t tick{};
 
     Uint64 prev_ns = SDL_GetTicksNS();
     while (!common::quit.test(std::memory_order_relaxed)) {
-        // CALCULATE DT
+        // DELTA TIME
         Uint64 now_ns = SDL_GetTicksNS();
         const float dt = static_cast<float>(now_ns - prev_ns) / 1e9f;
         prev_ns = now_ns;
@@ -95,6 +92,7 @@ void App::run() {
         if (keys_[SDL_SCANCODE_S]) {
             input.move_y += 1;
         }
+        outgoing_queue_.enqueue(common::make_input(tick, input, k_nSteamNetworkingSend_Unreliable));
         common::move_unit(unit, input, speed, dt);
 
         // CLEAR BACKGROUND

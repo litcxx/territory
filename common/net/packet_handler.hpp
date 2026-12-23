@@ -2,7 +2,7 @@
 
 #include <steam/steamnetworkingtypes.h>
 
-#include "utils/types.hpp"
+#include "proto/types.hpp"
 
 namespace lit::common {
 class PacketHandler {
