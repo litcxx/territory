@@ -9,6 +9,6 @@ target_link_libraries(sgame PRIVATE
 )
 
 target_include_directories(sgame PUBLIC
-    "${CMAKE_CURRENT_SOURCE_DIR}"
+    ${CMAKE_CURRENT_SOURCE_DIR}
 )
 

@@ -10,6 +10,7 @@ target_link_libraries(cgraphics PRIVATE
     project_warnings
     common
     SDL3::SDL3
+    game
 )
 
 target_include_directories(cgraphics PUBLIC

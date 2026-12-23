@@ -68,8 +68,3 @@ TEST(Net, ReliablePingPong) {
     EXPECT_EQ(client_incoming_queue.size_approx(), 10);
     EXPECT_EQ(client_outgoing_queue.size_approx(), 0);
 }
-
-int main() {
-    testing::InitGoogleTest();
-    return RUN_ALL_TESTS();
-}

@@ -3,6 +3,8 @@
 #include <SDL3/SDL.h>
 
 namespace lit::cgraphics {
+// Class for graphics-related tasks
+// Base on SDL3 library
 class App {
   public:
     App();

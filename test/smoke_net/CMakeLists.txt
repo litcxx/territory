@@ -6,6 +6,7 @@ target_link_libraries(smoke_net PRIVATE
     GameNetworkingSockets::GameNetworkingSockets
     proto
     gtest
+    gtest_main
     snet
     sgame
     cnet
@@ -15,7 +16,4 @@ target_include_directories(smoke_net PRIVATE
     ${CMAKE_SOURCE_DIR}/common
 )
 
-add_test(
-    NAME smoke_net
-    COMMAND smoke_net
-)
+gtest_discover_tests(smoke_net)
