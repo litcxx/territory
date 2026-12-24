@@ -2,7 +2,7 @@
 
 #include <SDL3/SDL.h>
 
-#include "proto/types.hpp"
+#include "common/protocol/types.hpp"
 
 namespace lit::cgraphics {
 // Class for graphics-related tasks

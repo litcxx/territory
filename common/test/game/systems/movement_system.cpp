@@ -1,9 +1,9 @@
-#include "systems/movement_system.hpp"
+#include "common/game/systems/movement_system.hpp"
 
 #include <gtest/gtest.h>
 
-#include "state/input.hpp"
-#include "state/unit.hpp"
+#include "common/game/state/input.hpp"
+#include "common/game/state/unit_body.hpp"
 
 namespace {
 constexpr float dt = 0.0167f;

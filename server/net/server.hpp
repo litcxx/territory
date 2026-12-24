@@ -3,10 +3,12 @@
 #include <steam/isteamnetworkingsockets.h>
 #include <steam/steamnetworkingtypes.h>
 
+#include <cstdint>
 #include <set>
 
-#include "config/net_config.hpp"
-#include "proto/types.hpp"
+#include "common/config/net_config.hpp"
+#include "common/protocol/types.hpp"
+#include "server/net/session.hpp"
 
 namespace lit::snet {
 class Server {
@@ -41,5 +43,8 @@ class Server {
     common::ServerQueue& outgoing_queue_;
 
     common::NetworkConfig config_;
+
+    std::uint32_t client_id_{};
+    // std::unordered_map<std::uint32_t, Session> clients_;
 };
 }  // namespace lit::snet

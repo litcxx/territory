@@ -1,12 +1,12 @@
 #include <print>
 
-#include "config/game_config.hpp"
-#include "config/net_config.hpp"
-#include "net/gns.hpp"
-#include "net/server.hpp"
-#include "proto/types.hpp"
-#include "signal/handler.hpp"
-#include "world/world.hpp"
+#include "common/config/game_config.hpp"
+#include "common/config/net_config.hpp"
+#include "common/net/gns.hpp"
+#include "common/protocol/types.hpp"
+#include "common/utils/handler.hpp"
+#include "server/game/world/world.hpp"
+#include "server/net/server.hpp"
 
 int main() {
     std::println("server");

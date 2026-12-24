@@ -7,6 +7,7 @@ package game;
 // ============================== //
 
 message ServerMessage {
+  uint32 server_tick = 1;
   oneof payload {
     Pong pong = 2;
     Snapshot snapshot = 3;
@@ -15,18 +16,16 @@ message ServerMessage {
 
 message Pong {
   uint32 client_time_ms = 1;
-  uint32 server_tick = 2;
 }
 
-message Snapshot {
-  uint32 server_tick = 1;
-}
+message Snapshot {}
 
 // ============================== //
 // =========== CLIENT =========== //
 // ============================== //
 
 message ClientMessage {
+  uint32 client_tick = 1;
   oneof payload {
     Ping ping = 2;
     Input input = 3;
@@ -38,7 +37,6 @@ message Ping {
 }
 
 message Input {
-  uint32 client_tick = 1;
   sint32 move_x = 2;
   sint32 move_y = 3;
 }
@@ -46,3 +44,9 @@ message Input {
 // ============================== //
 // =========== COMMON =========== //
 // ============================== //
+
+message PlayerState {
+  uint32 id = 1;
+  float x = 2;
+  uint32 y = 3;
+}

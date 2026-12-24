@@ -9,8 +9,8 @@
 #include <print>
 #include <thread>
 
-#include "proto/types.hpp"
-#include "signal/handler.hpp"
+#include "common/protocol/types.hpp"
+#include "common/utils/handler.hpp"
 
 namespace lit::cnet {
 Client::Client(SteamNetworkingIPAddr server_addr, common::ServerQueue& incoming_queue,

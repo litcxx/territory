@@ -7,12 +7,12 @@
 #include <thread>
 
 // #include "config/game_config.hpp"
-#include "app.hpp"
-#include "config/net_config.hpp"
-#include "net/client.hpp"
-#include "net/gns.hpp"
-#include "proto/types.hpp"
-#include "signal/handler.hpp"
+#include "client/graphics/app.hpp"
+#include "client/net/client.hpp"
+#include "common/config/net_config.hpp"
+#include "common/net/gns.hpp"
+#include "common/protocol/types.hpp"
+#include "common/utils/handler.hpp"
 
 int main(int argc, char** argv) {
     // COMMAND LINE ARGUMENTS

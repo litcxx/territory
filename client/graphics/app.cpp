@@ -14,11 +14,11 @@
 #include <format>
 #include <stdexcept>
 
-#include "game/state/input.hpp"
-#include "game/state/unit.hpp"
-#include "game/systems/movement_system.hpp"
-#include "proto/messages.hpp"
-#include "signal/handler.hpp"
+#include "common/game/state/input.hpp"
+#include "common/game/state/unit_body.hpp"
+#include "common/game/systems/movement_system.hpp"
+#include "common/protocol/messages.hpp"
+#include "common/utils/handler.hpp"
 
 namespace {
 constexpr Uint64 step_ns = 1'000'000'000ULL / 120ULL;  // 120 Hz

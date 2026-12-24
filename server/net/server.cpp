@@ -9,8 +9,8 @@
 #include <print>
 #include <string>
 
-#include "config/net_config.hpp"
-#include "signal/handler.hpp"
+#include "common/config/net_config.hpp"
+#include "common/utils/handler.hpp"
 
 namespace lit::snet {
 Server::Server(common::ClientQueue& incomming_queue, common::ServerQueue& outgoing_queue,

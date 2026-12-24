@@ -1,4 +1,4 @@
-#include "gns.hpp"
+#include "common/net/gns.hpp"
 
 #include <steam/steamnetworkingsockets.h>
 

@@ -1,35 +1,29 @@
-#include "session.hpp"
+#include "server/net/session.hpp"
 
 #include <utility>
 
-#include "proto/types.hpp"
+#include "common/protocol/types.hpp"
 
-namespace lit::net {
+namespace lit::snet {
+Session::Session(HSteamNetConnection conn) : conn_{conn} {}
 
 bool Session::enqueue(common::ClientMessage&& message) {
     switch (message.payload.payload_case()) {
         case ::game::ClientMessage::kPing:
             return packet_handler_.enqueue(std::move(message));
         case ::game::ClientMessage::kInput:
-            on_input(std::move(message));
-            break;
+            return on_input(std::move(message));
         default:;
     }
     return false;
 }
 
-void Session::on_input(common::ClientMessage&& message) {
-    const ::game::Input& input_message = message.payload.input();
-    const std::uint32_t sequence_id = input_message.sequence_id();
-
-    if (message.flag == common::MessageFlag::Reliable ||
-        sequence_id > packet_handler_.last_sequence_id()) {
-        packet_handler_.enqueue(std::move(message));
+bool Session::on_input(common::ClientMessage&& message) {
+    const std::uint32_t tick = message.payload.client_tick();
+    if (message.send_flags & k_nSteamNetworkingSend_Reliable || tick > packet_handler_.tick()) {
+        return packet_handler_.enqueue(std::move(message));
     }
 
-    if (sequence_id > packet_handler_.last_sequence_id()) {
-        packet_handler_.set_last_sequence_id(sequence_id);
-    }
+    return false;
 }
-
-}  // namespace lit::net
+}  // namespace lit::snet

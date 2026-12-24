@@ -1,8 +1,8 @@
 #pragma once
 
-#include "config/game_config.hpp"
-#include "proto/types.hpp"
-#include "world/world_state.hpp"
+#include "common/config/game_config.hpp"
+#include "common/protocol/types.hpp"
+#include "server/game/world/world_state.hpp"
 
 namespace lit::sgame {
 class World {

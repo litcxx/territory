@@ -2,20 +2,22 @@
 
 #include <steam/steamnetworkingtypes.h>
 
-#include "net/packet_handler.hpp"
-#include "proto/types.hpp"
+#include "common/net/packet_handler.hpp"
+#include "common/protocol/types.hpp"
 
-namespace lit::net {
+namespace lit::snet {
 class Session {
   public:
     explicit Session(HSteamNetConnection conn);
     Session(const Session&) = delete;
     Session& operator=(const Session&) = delete;
+    ~Session() = default;
     bool enqueue(common::ClientMessage&& message);
 
   private:
-    void on_input(common::ClientMessage&& message);
+    bool on_input(common::ClientMessage&& message);
 
+    HSteamNetConnection conn_;
     common::PacketHandler packet_handler_;
 };
-}  // namespace lit::net
+}  // namespace lit::snet

@@ -1,7 +1,7 @@
 #pragma once
 
-#include "game/state/unit.hpp"
-#include "proto/types.hpp"
+#include "common/game/state/unit_body.hpp"
+#include "common/protocol/types.hpp"
 
 namespace lit::sgame {
 struct Unit {

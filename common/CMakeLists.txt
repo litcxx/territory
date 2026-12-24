@@ -1,7 +1,8 @@
 add_library(common STATIC
+    "game/systems/movement_system.cpp"
     "net/gns.cpp"
-    "proto/messages.cpp"
     "net/packet_handler.cpp"
+    "protocol/messages.cpp"
 )
 
 target_link_libraries(common
@@ -14,7 +15,5 @@ target_link_libraries(common
 )
 
 target_include_directories(common PUBLIC
-    "${CMAKE_CURRENT_SOURCE_DIR}"
+    ${PROJECT_SOURCE_DIR}
 )
-
-add_subdirectory(game)

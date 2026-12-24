@@ -8,14 +8,14 @@
 #include <thread>
 #include <vector>
 
-#include "client.hpp"
-#include "config/game_config.hpp"
-#include "config/net_config.hpp"
-#include "net/gns.hpp"
-#include "proto/messages.hpp"
-#include "proto/types.hpp"
-#include "server.hpp"
-#include "world/world.hpp"
+#include "client/net/client.hpp"
+#include "common/config/game_config.hpp"
+#include "common/config/net_config.hpp"
+#include "common/net/gns.hpp"
+#include "common/protocol/messages.hpp"
+#include "common/protocol/types.hpp"
+#include "server/game/world/world.hpp"
+#include "server/net/server.hpp"
 
 namespace {
 constexpr std::chrono::milliseconds time_out(50);
@@ -28,6 +28,7 @@ TEST(Net, ReliablePingPong) {
     const lit::common::GNS gns;
 
     // ARRANGE
+    constexpr std::uint32_t count = 10;
     SteamNetworkingIPAddr server_addr{};
     if (!SteamNetworkingUtils()->SteamNetworkingIPAddr_ParseString(&server_addr, "[::1]:28998")) {
         throw std::runtime_error("Invalid server address");
@@ -53,8 +54,11 @@ TEST(Net, ReliablePingPong) {
     const std::jthread server_thread([&] { server.run(); });
     const std::jthread client_thread([&] { client.run(); });
 
-    std::vector<lit::common::ClientMessage> messages(
-        msg_num, lit::common::make_ping(k_nSteamNetworkingSend_Reliable));
+    std::vector<lit::common::ClientMessage> messages;
+    messages.reserve(count);
+    for (std::uint32_t i = 0; i < count; ++i) {
+        messages.emplace_back(lit::common::make_ping(i, k_nSteamNetworkingSend_Reliable));
+    }
     client_outgoing_queue.enqueue_bulk(messages.begin(), msg_num);
     std::this_thread::sleep_for(time_out);
 

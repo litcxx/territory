@@ -5,10 +5,10 @@
 #include <print>
 #include <thread>
 
+#include "common/protocol/messages.hpp"
+#include "common/protocol/types.hpp"
+#include "common/utils/handler.hpp"
 #include "game.pb.h"
-#include "proto/messages.hpp"
-#include "proto/types.hpp"
-#include "signal/handler.hpp"
 
 namespace lit::sgame {
 World::World(common::ClientQueue& incoming_queue, common::ServerQueue& outgoing_queue,
@@ -73,7 +73,7 @@ void World::process(common::ClientMessage& message) {
 }
 
 void World::on_ping(common::ClientMessage& message) {
-    outgoing_msgs_.push_back(common::make_pong(message.payload.ping().client_time_ms(),
+    outgoing_msgs_.push_back(common::make_pong(state_.tick, message.payload.ping().client_time_ms(),
                                                message.conn, k_nSteamNetworkingSend_Reliable));
 }
 
